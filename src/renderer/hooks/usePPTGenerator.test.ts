@@ -91,7 +91,7 @@ describe('usePPTGenerator 훅 테스트', () => {
       font: 'Pretendard',
       align: 'center',
       isBold: true,
-      textSize: 20,
+      textSizeByFormat: { wide: 20, led: 36 },
       letterSpacing: 0,
       lineHeight: 1.0,
     };
@@ -120,7 +120,7 @@ describe('usePPTGenerator 훅 테스트', () => {
       font: mockDataSettings.font,
       align: mockDataSettings.align,
       isBold: mockDataSettings.isBold,
-      textSize: mockDataSettings.textSize,
+      textSize: mockDataSettings.textSizeByFormat.wide,
       letterSpacing: mockDataSettings.letterSpacing,
       lineHeight: mockDataSettings.lineHeight,
     });
@@ -131,7 +131,7 @@ describe('usePPTGenerator 훅 테스트', () => {
 
   it('PPT 생성이 실패하면 에러 메시지를 알림으로 보여줘야 한다', async () => {
     (useUserSettings as any).mockReturnValue({
-      settings: { verseInput: 'Test' },
+      settings: { verseInput: 'Test', format: 'led', textSizeByFormat: { wide: 40, led: 36 } },
     });
 
     mockGenerateSlide.mockResolvedValue({ success: false, message: '알 수 없는 오류' });
@@ -149,7 +149,7 @@ describe('usePPTGenerator 훅 테스트', () => {
 
   it('IPC 통신 중 에러가 발생하면 예외 처리를 해야 한다', async () => {
     (useUserSettings as any).mockReturnValue({
-      settings: { verseInput: 'Test' },
+      settings: { verseInput: 'Test', format: 'led', textSizeByFormat: { wide: 40, led: 36 } },
     });
 
     // 통신 에러 발생

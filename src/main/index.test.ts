@@ -6,6 +6,7 @@ import { app, BrowserWindow } from 'electron';
 import { checkForUpdates, setupAutoUpdater } from './services/updater';
 import { registerVerseHandler } from './ipc/verseHandler';
 import { registerLyricsHandler } from './ipc/lyricsHandler';
+import { registerSlideBackgroundHandler } from './ipc/slideBackgroundHandler';
 import { registerPPTHandler } from './ipc/pptHandler';
 
 // 의존성 모듈 모의
@@ -23,6 +24,7 @@ vi.mock('./ipc/pptHandler', () => ({
 vi.mock('./ipc/lyricsHandler', () => ({
   registerLyricsHandler: vi.fn(),
 }));
+vi.mock('./ipc/slideBackgroundHandler', () => ({ registerSlideBackgroundHandler: vi.fn() }));
 
 // Electron 모듈 모의
 const mockLoadURL = vi.fn();
@@ -83,6 +85,7 @@ describe('메인 프로세스 진입점 (index.ts)', () => {
     expect(registerVerseHandler).toHaveBeenCalled();
     expect(registerPPTHandler).toHaveBeenCalled();
     expect(registerLyricsHandler).toHaveBeenCalled();
+    expect(registerSlideBackgroundHandler).toHaveBeenCalled();
   });
 
   it('기본 설정(프로덕션) 시 loadFile과 업데이트 확인을 호출해야 한다', async () => {
@@ -112,7 +115,7 @@ describe('메인 프로세스 진입점 (index.ts)', () => {
     expect(checkForUpdates).not.toHaveBeenCalled();
   });
 
-  it('개발 환경(ELECTRON_RENDERER_URL 설정) 시 loadURL과 openDevTools를 호출해야 한다', async () => {
+  it('개발 환경에서는 개발자 도구를 자동으로 열지 않고 앱 화면을 로드한다', async () => {
     process.env.ELECTRON_RENDERER_URL = 'http://localhost:5173';
     
     await import('./index');
@@ -120,7 +123,7 @@ describe('메인 프로세스 진입점 (index.ts)', () => {
 
     expect(mockBrowserWindowCtor).toHaveBeenCalled();
     expect(mockLoadURL).toHaveBeenCalledWith('http://localhost:5173');
-    expect(mockOpenDevTools).toHaveBeenCalledWith({ mode: 'detach' });
+    expect(mockOpenDevTools).not.toHaveBeenCalled();
     expect(mockLoadFile).not.toHaveBeenCalled();
   });
 

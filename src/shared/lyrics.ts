@@ -5,16 +5,24 @@ export type SaveResult =
   | { success: false; message: string; canceled?: boolean };
 
 export type BackgroundChoice =
-  | { status: 'selected'; id: string; preview: string }
+  | { status: 'selected'; kind: 'image'; id: string; preview: string; name: string }
+  | { status: 'selected'; kind: 'video'; id: string; bytes: number; name: string }
   | { status: 'canceled' }
   | { status: 'error'; message: string };
 
-export interface LyricsExport {
+export type SlideWorkflow = 'bible' | 'lyrics';
+
+export interface SlideBackground {
+  background: string;
+  imageId?: string;
+  gradient?: { end: string; angle: number };
+  video?: { id: string; width: number; height: number };
+}
+
+export interface LyricsExport extends SlideBackground {
   title: string;
   slides: string[];
   ratio: SlideRatio;
-  background: string;
-  imageId?: string;
   color: string;
   font: string;
   size: number;
@@ -25,6 +33,10 @@ export interface LyricsExport {
 }
 
 export const defaultLyricsLineHeight = 1.25;
+export const backgroundDimTransparency = 70;
+export const imageBackgroundMaxMiB = 12;
+export const videoBackgroundMaxMiB = 100;
+export const lyricsVideoChunkBytes = 4 * 1024 * 1024;
 
 export const lyricsLimits = { title: 150, slides: 200, segment: 4000, source: 100000 };
 export const hexColor = /^#[0-9a-f]{6}$/i;

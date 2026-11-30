@@ -1,20 +1,17 @@
-﻿import BibleFormatPreview from './BibleFormatPreview';
-import SlideFormatSelect from '../components/SlideFormatSelect';
+import BibleFormatPreview from './BibleFormatPreview';
+import SlideBackgroundControls from '../components/SlideBackgroundControls';
+import type { SlideBackgroundState } from '../hooks/useSlideBackground';
 import styles from './Content.module.css';
-import useUserSettings from '../contexts/useUserSettings';
+import panelStyles from './Sidebar.module.css';
 
-const Content = () => {
-  const { settings, setSettings } = useUserSettings();
-
+export default function Content({ background }: { background: SlideBackgroundState }) {
   return (
     <div className={styles.previewArea}>
-      <BibleFormatPreview ratio={settings.format} />
-      <SlideFormatSelect
-        value={settings.format}
-        onChange={format => setSettings(previous => ({ ...previous, format }))}
-      />
+      <BibleFormatPreview background={background} />
+      <div className={`${panelStyles.sidebar} ${styles.bibleBackground}`}>
+        <SlideBackgroundControls state={background} />
+        {background.status && <p className="lyricsStatus" role="status">{background.status}</p>}
+      </div>
     </div>
   );
-};
-
-export default Content;
+}

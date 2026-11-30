@@ -8,6 +8,9 @@ import { createSlideDeck } from '../utils/slideDeck';
 import PptxGenJS from 'pptxgenjs';
 import { generatePPT } from '../utils/generatePPT';
 import { fetchVerses, parseInput } from '../utils/parseVerse';
+import { getSlideBackgroundMedia, validSlideBackground } from './slideBackgroundHandler';
+import { defineBackground, writeSlideDeck } from '../utils/slideBackground';
+import { writePPTFile } from '../utils/writePPTFile';
 
 export function registerPPTHandler(): void {
   // -------------------------
@@ -31,6 +34,14 @@ export function registerPPTHandler(): void {
         const verses = fetchVerses(input, bibleVersion);
         const english = bibleVersion === 'KJV' || bibleVersion === 'NIV';
         let pptx: PptxGenJS | undefined = format === 'legacy' ? undefined : createSlideDeck(format);
+        const background = format === 'legacy' ? undefined : data.background;
+        let backgroundVideo: Buffer | undefined;
+        if (background !== undefined && format !== 'legacy') {
+          if (!validSlideBackground(background)) throw new Error('성경 배경 설정을 확인해 주세요.');
+          const { image, video } = getSlideBackgroundMedia(event.sender, 'bible', background);
+          defineBackground(pptx!, format, background, image);
+          backgroundVideo = video;
+        }
         let overflow = false;
 
         for (const verse of verses) {
@@ -84,7 +95,11 @@ export function registerPPTHandler(): void {
 
         if (filePath && !canceled) {
           const destination = /\.pptx$/i.test(filePath) ? filePath : filePath + '.pptx';
-          await pptx.writeFile({ fileName: destination });
+          if (background) {
+            await writePPTFile(destination, await writeSlideDeck(pptx, background, verses.length, backgroundVideo));
+          } else {
+            await pptx.writeFile({ fileName: destination });
+          }
           return { success: true, message: `파일이 ${destination}에 저장되었습니다.${overflow ? '\n긴 구절의 줄바꿈과 글자 크기를 확인해 주세요.' : ''}` };
         }
 

@@ -57,6 +57,255 @@
   gap: 1rem;
 }
 
+.lyricsBackgroundSettings {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.lyricsBackgroundSettings legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lyricsBackgroundTypes,
+.lyricsColors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.lyricsBackgroundTypes label,
+.lyricsColorSpectrum {
+  position: relative;
+}
+
+.lyricsBackgroundTypes input,
+.lyricsColorSpectrum input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lyricsBackgroundTypes label > span {
+  display: grid;
+  place-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: #b2b9c7;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.lyricsBackgroundTypes input:checked + span {
+  color: #e2edff;
+  border-color: #648ce2;
+  background: rgba(80, 121, 216, 0.2);
+}
+
+.lyricsBackgroundTypes input:focus-visible + span,
+.lyricsColorSpectrum:focus-within,
+.lyricsBackgroundSettings :is(button, summary):focus-visible {
+  outline: 2px solid #8bb1ff;
+  outline-offset: 2px;
+}
+
+.lyricsColors {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lyricsColorPicker {
+  position: relative;
+  min-width: 0;
+}
+
+.lyricsColorPicker[open] {
+  z-index: 2;
+}
+
+.lyricsColorSummary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.72rem;
+}
+
+.lyricsColorSummary::-webkit-details-marker {
+  display: none;
+}
+
+.lyricsColorSummary svg,
+.lyricsMediaChoose > svg:last-child {
+  margin-left: auto;
+  flex: none;
+}
+
+.lyricsColorSummary small,
+.lyricsMediaChoose small {
+  display: block;
+  color: #b2b9c7;
+  font-size: 0.7rem;
+}
+
+.lyricsColorSwatch {
+  width: 1.55rem;
+  height: 1.55rem;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.35rem;
+}
+
+.lyricsColorPopover {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  width: 14rem;
+  padding: 0.65rem;
+  border: 1px solid #475569;
+  border-radius: 0.65rem;
+  background: #181e2a;
+  box-shadow: 0 8px 28px #0009;
+}
+
+.lyricsColorPicker + .lyricsColorPicker .lyricsColorPopover {
+  right: 0;
+  left: auto;
+}
+
+.lyricsColorPresets {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.lyricsColorPresets button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid #ffffff40;
+  border-radius: 0.3rem;
+  color: white;
+  cursor: pointer;
+}
+
+.lyricsColorPresets button[aria-label="백색"],
+.lyricsColorPresets button[aria-label="모래색"] {
+  color: #172033;
+}
+
+.lyricsColorCustom {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+}
+
+.lyricsColorCustom > label:first-child {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.lyricsColorCustom .lyricsInput {
+  width: 7ch;
+  box-sizing: content-box;
+  padding: 0.35rem;
+  font-family: monospace;
+}
+
+.lyricsColorSpectrum,
+.lyricsMediaReplace,
+.lyricsMediaRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  color: inherit;
+  background: transparent;
+}
+
+.lyricsMediaChoose,
+.lyricsMediaSelection {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.04);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.lyricsMediaChoose {
+  border-style: dashed;
+  text-align: left;
+  cursor: pointer;
+  color: #bae6fd;
+}
+
+.lyricsMediaChoose--video,
+.lyricsVideoMarker {
+  color: #ddd6fe;
+}
+
+.lyricsMediaSelection img {
+  width: 2rem;
+  height: 1.5rem;
+  border-radius: 0.25rem;
+  object-fit: cover;
+}
+
+.lyricsMediaName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lyricsMediaReplace,
+.lyricsMediaRemove {
+  font: inherit;
+  cursor: pointer;
+}
+
+.lyricsMediaRemove {
+  border-color: #fb71854d;
+  color: #fda4af;
+}
+
+.lyricsMediaChoose:hover,
+.lyricsMediaReplace:hover,
+.lyricsMediaRemove:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.lyricsBackgroundSettings:disabled {
+  opacity: 0.55;
+}
+
 .lyricsField {
   display: grid;
   gap: 0.4rem;
@@ -84,7 +333,7 @@
 }
 
 textarea.lyricsSource {
-  height: 16rem;
+  height: clamp(8rem, 25vh, 16rem);
   line-height: 1.45;
   overflow-y: auto;
   resize: none;
@@ -111,6 +360,19 @@ textarea.lyricsSource {
   place-items: center;
   box-sizing: border-box;
   background: #000;
+}
+
+.lyricsPreviewVideo,
+.lyricsPreviewVideoDim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lyricsPreviewVideo {
+  object-fit: cover;
 }
 
 .lyricsPreviewTitle {
@@ -140,6 +402,7 @@ textarea.lyricsSource {
 }
 
 .lyricsPreviewEmpty {
+  position: relative;
   margin: 0 1rem;
   padding: 0.4rem 0.75rem;
   border-radius: 0.5rem;
@@ -164,7 +427,14 @@ textarea.lyricsSource {
 .lyricsPreviewNavigation .lyricsButton {
   display: grid;
   place-items: center;
-  padding: 0.35rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.lyricsPreviewNavigation .lyricsButton:disabled {
+  opacity: 1;
+  color: #a1a1aa;
 }
 
 .lyricsTypography {

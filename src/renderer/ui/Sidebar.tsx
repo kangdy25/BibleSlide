@@ -4,8 +4,9 @@ import TextSlider from '../components/TextSlider';
 import SelectFont from '../components/SelectFont';
 import GeneratePPTButton from '../components/GeneratePPTButton';
 import SelectAlign from '../components/SelectAlign';
+import type { SlideBackgroundState } from '../hooks/useSlideBackground';
 
-const Sidebar = () => {
+const Sidebar = ({ background }: { background: SlideBackgroundState }) => {
   return (
     <div className={styles.sidebar}>
       <div className={styles.sidebarContent}>
@@ -13,7 +14,7 @@ const Sidebar = () => {
         <SelectFont />
         <SelectAlign />
         <TextSlider />
-        <GeneratePPTButton />
+        <GeneratePPTButton background={background} />
       </div>
     </div>
   );

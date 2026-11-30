@@ -1,10 +1,15 @@
 import type PptxGenJS from 'pptxgenjs';
 import type { SlideDataType } from '../../../types/electron';
 import { biblePanels, type SlideRatio } from '../../shared/slideLayouts';
+import { addBackgroundDim } from './slideDeck';
+import { addSlideWithBackground } from './slideBackground';
 
 export function addBibleSlide(deck: PptxGenJS, ratio: SlideRatio, title: string, source: string, text: string, style: SlideDataType) {
-  const slide = deck.addSlide();
-  slide.background = { fill: '000000' };
+  const slide = style.background ? addSlideWithBackground(deck, ratio, style.background) : deck.addSlide();
+  if (!style.background) {
+    slide.background = { fill: '000000' };
+    addBackgroundDim(deck, slide, ratio);
+  }
   for (const [index, { x, w, bodyInsetLeft, bodyInsetRight }] of biblePanels(ratio).entries()) {
     const label = { x, w, h: 0.45, align: 'center' as const, color: 'FFFFFF', fontFace: '나눔바른고딕' };
     slide.addText(title, { ...label, y: 0.25, fontSize: 20, bold: true });

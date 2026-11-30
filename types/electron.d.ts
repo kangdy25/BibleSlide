@@ -1,5 +1,5 @@
 import type { BibleFormat } from '../src/shared/slideLayouts';
-import type { LyricsExport, BackgroundChoice, SaveResult } from '../src/shared/lyrics';
+import type { LyricsExport, BackgroundChoice, SaveResult, SlideBackground, SlideWorkflow } from '../src/shared/lyrics';
 
 export interface SlideDataType {
   input: string;
@@ -11,6 +11,7 @@ export interface SlideDataType {
   isBold: '가늘게' | '굵게';
   letterSpacing: number;
   lineHeight: number;
+  background?: SlideBackground;
 }
 
 declare global {
@@ -18,8 +19,9 @@ declare global {
     electronAPI: {
       fetchVerse: (input: string, version: string) => Promise<string[]>;
       generateSlide: (data: SlideDataType) => Promise<SaveResult>;
-      chooseLyricsBackground: () => Promise<BackgroundChoice>;
-      releaseLyricsBackground: (id: string) => Promise<void>;
+      chooseSlideBackground: (workflow: SlideWorkflow, kind: 'image' | 'video') => Promise<BackgroundChoice>;
+      readSlideVideoChunk: (workflow: SlideWorkflow, id: string, offset: number) => Promise<ArrayBuffer>;
+      releaseSlideBackground: (workflow: SlideWorkflow, id: string) => Promise<void>;
       generateLyrics: (data: LyricsExport) => Promise<SaveResult>;
       showAlert: (message: string, type?: 'info' | 'warning' | 'error') => Promise<{ success: boolean }>;
     };

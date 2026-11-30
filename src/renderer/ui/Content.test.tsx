@@ -1,6 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, describe, vi } from 'vitest';
 import Content from './Content';
+import useSlideBackground from '../hooks/useSlideBackground';
+
+function TestContent() {
+  return <Content background={useSlideBackground('bible')} />;
+}
 import useUserSettings from '../contexts/useUserSettings';
 
 // useUserSettings 훅 모킹
@@ -15,7 +20,7 @@ describe('Content 컴포넌트 테스트', () => {
         verseInput: '',
         format: 'wide',
         bibleVersion: '개역개정',
-        textSize: 30,
+        textSizeByFormat: { wide: 40, led: 36 },
         letterSpacing: 0,
         lineHeight: 1.25,
         font: 'KoPubWorld바탕체 Medium',
@@ -24,7 +29,7 @@ describe('Content 컴포넌트 테스트', () => {
       },
     });
 
-    render(<Content />);
+    render(<TestContent />);
 
     const textEl = screen.getByText(/태초에 하나님이/);
     expect(textEl).toBeInTheDocument();
@@ -37,7 +42,7 @@ describe('Content 컴포넌트 테스트', () => {
         verseInput: '',
         format: 'wide',
         bibleVersion: '개역개정',
-        textSize: 30,
+        textSizeByFormat: { wide: 40, led: 36 },
         letterSpacing: 0,
         lineHeight: 1.25,
         font: 'KoPubWorld바탕체 Medium',
@@ -46,7 +51,7 @@ describe('Content 컴포넌트 테스트', () => {
       },
     });
 
-    render(<Content />);
+    render(<TestContent />);
 
     const textEl = screen.getByText(/태초에 하나님이/);
     expect(textEl).toBeInTheDocument();

@@ -3,6 +3,8 @@ import React, { createContext, useState, ReactNode, useMemo, useEffect } from 'r
 import { BibleVersion } from '../../main/constant/bible';
 import useDeviceOS from '../hooks/useDeviceOS';
 
+export const defaultBibleTextSizes: Record<SlideRatio, number> = { wide: 40, led: 36 };
+
 interface UserSettings {
   bibleVersion: BibleVersion;
   verseInput: string;
@@ -10,7 +12,7 @@ interface UserSettings {
   font: string;
   align: 'left' | 'center' | 'right';
   isBold: '가늘게' | '굵게';
-  textSize: number;
+  textSizeByFormat: Record<SlideRatio, number>;
   letterSpacing: number;
   lineHeight: number;
 }
@@ -50,7 +52,7 @@ export const UserSettingsProvider = ({ children }: UserSettingsProviderProps) =>
     font: kopubBatang,
     align: 'left',
     isBold: '가늘게',
-    textSize: 30,
+    textSizeByFormat: defaultBibleTextSizes,
     letterSpacing: 0,
     lineHeight: 1.25,
   });

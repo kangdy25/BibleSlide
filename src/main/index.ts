@@ -5,6 +5,7 @@ import { registerVerseHandler } from './ipc/verseHandler.ts';
 import { registerPPTHandler } from './ipc/pptHandler.ts';
 
 import { registerLyricsHandler } from './ipc/lyricsHandler';
+import { registerSlideBackgroundHandler } from './ipc/slideBackgroundHandler';
 
 let mainWindow: BrowserWindow | null;
 
@@ -25,8 +26,6 @@ function createWindow() {
   // Vite 개발 서버 URL이 있으면 개발 환경으로 간주
   if (devServerUrl) {
     mainWindow.loadURL(devServerUrl);
-    // 개발자 도구를 열어 디버깅을 쉽게 할 수 있습니다.
-    mainWindow.webContents.openDevTools({ mode: 'detach' });
   } else {
     // URL이 없으면 프로덕션 환경으로 간주하고 빌드된 파일을 로드
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'));
@@ -40,6 +39,7 @@ setupAutoUpdater();
 registerVerseHandler();
 registerPPTHandler();
 registerLyricsHandler();
+registerSlideBackgroundHandler();
 
 app.whenReady().then(() => {
   createWindow();

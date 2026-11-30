@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { defaultLyricsLineHeight, lyricsLimits, parseLyrics, type LyricsExport } from '../../shared/lyrics';
 import { lyricsBounds, lyricsTitleBounds, slideLayouts } from '../../shared/slideLayouts';
 import { mayOverflow } from '../../shared/textOverflow';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { FontSettings } from '../components/SelectFont';
 import SlideFormatSelect from '../components/SlideFormatSelect';
 import { TextValueSlider } from '../components/TextSlider';
+import SlideBackgroundControls from '../components/SlideBackgroundControls';
+import SlideVideoPreview from '../components/SlideVideoPreview';
+import SlideNavigation from '../components/SlideNavigation';
+import useSlideBackground from '../hooks/useSlideBackground';
 import buttonStyles from '../components/GeneratePPTButton.module.css';
 import headerStyles from '../ui/Header.module.css';
 import panelStyles from '../ui/Sidebar.module.css';
@@ -16,7 +20,7 @@ import './LyricsPage.css';
 const initialStyle = {
   ratio: 'wide' as LyricsExport['ratio'],
   font: '나눔바른고딕',
-  size: 48,
+  size: 52,
   lineHeight: defaultLyricsLineHeight,
   bold: true,
 };
@@ -28,6 +32,7 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
   const [style, setStyle] = useState(initialStyle);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const background = useSlideBackground('lyrics');
   const slides = parseLyrics(source);
   const current = slides[selected] ?? '';
   const slideTitle = title.trim();
@@ -37,7 +42,6 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
   const previewRatio = canvas.width / canvas.height;
   const scaledPoints = (points: number) => `${points / (72 * canvas.width) * 100}cqw`;
   const currentOverflows = mayOverflow(current, style.size, bounds.w, bounds.h, style.lineHeight);
-
   function updateStyle<K extends keyof typeof style>(key: K, value: (typeof style)[K]) {
     setStyle(previous => ({ ...previous, [key]: value }));
   }
@@ -45,16 +49,18 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
   async function save() {
     if (!slideTitle) return setStatus('찬양 제목을 입력해 주세요.');
     if (!slides.length) return setStatus('전체 가사를 입력해 주세요.');
+    if (background.exportError) return setStatus(background.exportError);
     if (slides.length > lyricsLimits.slides || slides.some(text => text.length > lyricsLimits.segment)) {
       return setStatus('최대 200장, 장당 4,000자까지 저장할 수 있습니다.');
     }
     const deckOverflows = slides.some(text => mayOverflow(text, style.size, bounds.w, bounds.h, style.lineHeight));
     if (deckOverflows && !window.confirm('글자가 넘칠 수 있는 슬라이드가 있습니다. 현재 설정으로 저장할까요?')) return;
+    background.setStatus('');
     setStatus('');
     setBusy(true);
     try {
       const result = await window.electronAPI.generateLyrics({
-        ...style, title: slideTitle, slides, background: '#000000', color: '#ffffff', align: 'center',
+        ...style, ...background.config, title: slideTitle, slides, color: '#ffffff', align: 'center',
       });
       if (result.success) {
         void window.electronAPI.showAlert('PPT 저장이 완료되었습니다.', 'info').catch(() => undefined);
@@ -98,16 +104,20 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
                 setStatus('');
               }} />
           </label>
-          <button className={buttonStyles.exportButton} type="button" disabled={busy} onClick={save}>
+          <SlideBackgroundControls state={background} busy={busy} />
+          <button className={buttonStyles.exportButton} type="button" disabled={busy || background.choosingBackground} onClick={save}>
             <Download size={16} aria-hidden="true" /> PPT 저장
           </button>
+          {(background.status || status) && <p className="lyricsStatus" role="status">{background.status || status}</p>}
         </section>
         <section className="lyricsDesign" aria-label="찬양 디자인">
           <div className="lyricsPreviewStage" style={{ aspectRatio: previewRatio }}>
             <div className={`${previewStyles.previewPanel} lyricsPreview`} role="region" aria-label="선택한 슬라이드 미리보기" style={{
               aspectRatio: previewRatio,
               width: `min(100%, ${previewRatio * 100}cqh)`,
+              ...background.previewStyle,
             }}>
+              <SlideVideoPreview state={background} />
               {slideTitle && (
                 <div className="lyricsPreviewTitle" style={{
                   top: `${titleBounds.y / canvas.height * 100}%`,
@@ -130,36 +140,15 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
             </div>
           </div>
           <div className="lyricsPreviewToolbar">
-            {slides.length > 1 && (
-              <div className="lyricsPreviewNavigation" role="group" aria-label="미리보기 이동">
-                <button type="button" className="lyricsButton" aria-label="처음 미리보기" title="처음"
-                  disabled={selected === 0} onClick={() => setSelected(0)}>
-                  <ChevronsLeft size={16} aria-hidden="true" />
-                </button>
-                <button type="button" className="lyricsButton" aria-label="이전 미리보기"
-                  disabled={selected === 0} onClick={() => setSelected(selected - 1)}>
-                  <ChevronLeft size={16} aria-hidden="true" />
-                </button>
-                <span aria-live="polite">{selected + 1} / {slides.length}</span>
-                <button type="button" className="lyricsButton" aria-label="다음 미리보기"
-                  disabled={selected >= slides.length - 1} onClick={() => setSelected(selected + 1)}>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-                <button type="button" className="lyricsButton" aria-label="끝 미리보기" title="끝"
-                  disabled={selected === slides.length - 1} onClick={() => setSelected(slides.length - 1)}>
-                  <ChevronsRight size={16} aria-hidden="true" />
-                </button>
-              </div>
-            )}
+            <SlideNavigation count={slides.length} selected={selected} setSelected={setSelected} />
             <SlideFormatSelect value={style.ratio} onChange={ratio => updateStyle('ratio', ratio)} />
           </div>
           {currentOverflows && <p className="lyricsWarning" role="status">현재 슬라이드의 글자가 넘칠 수 있습니다.</p>}
-          {status && <p className="lyricsStatus" role="status">{status}</p>}
           <div className={`${panelStyles.sidebar} lyricsCard lyricsSettings`} role="group" aria-label="슬라이드 스타일">
             <FontSettings font={style.font} weight={style.bold ? '굵게' : '가늘게'}
               onFontChange={font => updateStyle('font', font)} onWeightChange={weight => updateStyle('bold', weight === '굵게')} />
             <div className="lyricsTypography">
-              <TextValueSlider label="텍스트 크기" value={style.size} min={12} max={120} unit="pt"
+              <TextValueSlider label="텍스트 크기" value={style.size} min={12} max={2 * initialStyle.size - 12} unit="pt"
                 onChange={value => updateStyle('size', value)} />
               <TextValueSlider label="행간" value={style.lineHeight} min={1} max={3} step={0.05}
                 onChange={value => updateStyle('lineHeight', value)} />

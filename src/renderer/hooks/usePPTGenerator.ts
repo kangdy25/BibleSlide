@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import useUserSettings from '../contexts/useUserSettings';
+import type { SlideBackgroundState } from './useSlideBackground';
 
-const usePPTGenerator = () => {
+const usePPTGenerator = (background?: SlideBackgroundState) => {
   const { settings } = useUserSettings();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -10,19 +11,27 @@ const usePPTGenerator = () => {
       window.electronAPI.showAlert('성경 구절을 입력해주세요.', 'warning');
       return;
     }
+    if (background?.exportError) {
+      background.setStatus(background.exportError);
+      return;
+    }
+    background?.setStatus('');
 
     setIsLoading(true);
 
+    const config = background?.config;
+    const customBackground = config && (config.background !== '#000000' || config.imageId || config.gradient || config.video);
     const data = {
       input: settings.verseInput,
       bibleVersion: settings.bibleVersion,
       font: settings.font,
       align: settings.align,
       isBold: settings.isBold,
-      textSize: settings.textSize,
+      textSize: settings.textSizeByFormat[settings.format],
       letterSpacing: settings.letterSpacing,
       lineHeight: settings.lineHeight,
       format: settings.format,
+      ...(customBackground && { background: config }),
     };
 
     try {

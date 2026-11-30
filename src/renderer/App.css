@@ -35,3 +35,18 @@
 .biblePreviewPanel { position: absolute; inset-block: 0; text-align: center; }
 .biblePreviewPanel > div { position: absolute; inset-inline: 0; }
 .biblePreviewText { white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+
+.biblePage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  color-scheme: dark;
+}
+
+.mainContent.bibleWorkspace {
+  width: 100%;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: start;
+  overflow-y: auto;
+}
