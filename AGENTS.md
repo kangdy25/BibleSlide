@@ -1,4 +1,4 @@
-# AGENTS.md — WorshipSlide / BibleSlide Repository
+# AGENTS.md — WorshipSlide Repository
 
 ## Mission
 
@@ -43,7 +43,7 @@ These are observations, **not permission to assume the checkout has not changed*
 ## Immutable compatibility constraints
 
 - Keep electron-builder `build.appId` exactly `com.kangdy25.bibleslide`.
-- Keep GitHub publish destination `kangdy25/BibleSlide` unless explicitly authorized.
+- Keep GitHub publish destination `kangdy25/WorshipSlide` unless explicitly authorized.
 - Preserve existing Bible parsing, Bible versions, input conventions, typography settings, and PPT output semantics.
 - Preserve existing UI layout and styling except for the smallest necessary navigation and aspect controls.
 - Do not change auto-updater identity, signing behavior, installer identity, or release workflow without investigation and explicit approval.

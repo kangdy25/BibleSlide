@@ -3,6 +3,9 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach, Mock } from 'vitest';
 import { app, BrowserWindow } from 'electron';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { checkForUpdates, setupAutoUpdater } from './services/updater';
 import { registerVerseHandler } from './ipc/verseHandler';
 import { registerLyricsHandler } from './ipc/lyricsHandler';
@@ -25,6 +28,10 @@ vi.mock('./ipc/lyricsHandler', () => ({
   registerLyricsHandler: vi.fn(),
 }));
 vi.mock('./ipc/slideBackgroundHandler', () => ({ registerSlideBackgroundHandler: vi.fn() }));
+vi.mock('node:fs', async importOriginal => ({
+  ...await importOriginal<typeof import('node:fs')>(),
+  existsSync: vi.fn(() => false),
+}));
 
 // Electron 모듈 모의
 const mockLoadURL = vi.fn();
@@ -39,6 +46,8 @@ vi.mock('electron', () => {
       whenReady: vi.fn().mockResolvedValue(true),
       on: vi.fn(),
       quit: vi.fn(),
+      getPath: vi.fn(),
+      setPath: vi.fn(),
       isPackaged: true, // 기본: 패키징됨
     },
     // BrowserWindow를 클래스로 정의
@@ -62,6 +71,8 @@ describe('메인 프로세스 진입점 (index.ts)', () => {
     vi.clearAllMocks();
     vi.resetModules();
     process.env.ELECTRON_RENDERER_URL = '';
+    vi.mocked(app.getPath).mockReturnValue(tmpdir());
+    vi.mocked(existsSync).mockReturnValue(false);
     
     Object.defineProperty(process, 'platform', {
       value: originalPlatform,
@@ -104,6 +115,16 @@ describe('메인 프로세스 진입점 (index.ts)', () => {
     expect(mockLoadFile).toHaveBeenCalledWith(expect.stringContaining('index.html'));
     expect(mockLoadURL).not.toHaveBeenCalled();
     expect(checkForUpdates).toHaveBeenCalled();
+    expect(app.setPath).not.toHaveBeenCalled();
+  });
+
+  it('이전 설치의 데이터 폴더가 있으면 앱 준비 전에 계속 사용한다', async () => {
+    const previousUserData = join(tmpdir(), 'bibleslide');
+    vi.mocked(existsSync).mockImplementation(path => path === previousUserData);
+    await import('./index');
+
+    expect(app.setPath).toHaveBeenCalledWith('userData', previousUserData);
+    expect(vi.mocked(app.setPath).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(app.whenReady).mock.invocationCallOrder[0]);
   });
 
   it('패키징되지 않은 환경(isPackaged=false)에서는 업데이트를 확인하지 않아야 한다', async () => {

@@ -4,7 +4,7 @@ WorshipSlide는 예배에 사용할 성경 구절과 찬양 가사를 편집 가
 
 ## 설치
 
-[GitHub Releases](https://github.com/kangdy25/BibleSlide/releases)에서 운영체제에 맞는 설치 파일을 확인하세요. 아래 안내는 이 저장소의 현재 코드를 기준으로 하며, 공개 릴리스의 기능은 버전에 따라 다를 수 있습니다.
+[GitHub Releases](https://github.com/kangdy25/WorshipSlide/releases)에서 운영체제에 맞는 설치 파일을 확인하세요. 아래 안내는 이 저장소의 현재 코드를 기준으로 하며, 공개 릴리스의 기능은 버전에 따라 다를 수 있습니다.
 
 PPT를 재생할 컴퓨터에도 사용한 글꼴을 설치하면 글꼴 대체로 인한 줄바꿈과 배치 변화를 줄일 수 있습니다. 앱에서 선택할 수 있는 글꼴에는 [Pretendard](https://github.com/orioncactus/pretendard), [나눔글꼴](https://hangeul.naver.com/2017/nanum), [KoPubWorld](https://www.kopus.org/biz-electronic-font2/)가 있습니다.
 
@@ -47,7 +47,7 @@ npm run build
 
 `npm run build`는 앱을 빌드한 뒤 electron-builder로 설치 파일을 패키징합니다.
 
-문제나 기능 제안은 [GitHub Issues](https://github.com/kangdy25/BibleSlide/issues)에 남겨 주세요.
+문제나 기능 제안은 [GitHub Issues](https://github.com/kangdy25/WorshipSlide/issues)에 남겨 주세요.
 
 ## 라이선스
 

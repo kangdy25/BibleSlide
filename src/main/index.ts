@@ -1,4 +1,5 @@
 import { app, BrowserWindow } from 'electron';
+import { existsSync } from 'node:fs';
 import path, { join } from 'path';
 import { checkForUpdates, setupAutoUpdater } from './services/updater.ts';
 import { registerVerseHandler } from './ipc/verseHandler.ts';
@@ -30,6 +31,12 @@ function createWindow() {
     // URL이 없으면 프로덕션 환경으로 간주하고 빌드된 파일을 로드
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'));
   }
+}
+
+if (app.isPackaged) {
+  // Use the pre-rebrand profile on existing installations.
+  const previousUserData = join(app.getPath('appData'), 'bibleslide');
+  if (existsSync(previousUserData)) app.setPath('userData', previousUserData);
 }
 
 // AutoUpdater 설정 초기화

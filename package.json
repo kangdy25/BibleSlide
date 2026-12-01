@@ -1,7 +1,8 @@
 {
-  "name": "bibleslide",
+  "name": "worshipslide",
+  "productName": "WorshipSlide",
   "version": "2.1.0",
-  "description": "성경 구절 PPT 생성기 (\"Bible\" Verse to PPT \"Slide\")",
+  "description": "성경 구절과 찬양 가사로 예배용 PowerPoint를 만드는 데스크톱 앱",
   "main": "out/main/index.js",
   "type": "module",
   "scripts": {
@@ -16,15 +17,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kangdy25/BibleSlide.git"
+    "url": "git+https://github.com/kangdy25/WorshipSlide.git"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/kangdy25/BibleSlide/issues"
+    "url": "https://github.com/kangdy25/WorshipSlide/issues"
   },
-  "homepage": "https://github.com/kangdy25/BibleSlide#readme",
+  "homepage": "https://github.com/kangdy25/WorshipSlide#readme",
   "dependencies": {
     "@radix-ui/themes": "^3.2.1",
     "electron-updater": "^6.6.2",
@@ -62,7 +63,7 @@
     "publish": {
       "provider": "github",
       "owner": "kangdy25",
-      "repo": "BibleSlide"
+      "repo": "WorshipSlide"
     },
     "files": [
       "out/**/*"
