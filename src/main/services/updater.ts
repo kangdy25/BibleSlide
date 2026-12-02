@@ -45,6 +45,11 @@ export function setupAutoUpdater(): void {
   });
 }
 
-export function checkForUpdates(): void {
-  autoUpdater.checkForUpdatesAndNotify();
+export async function checkForUpdates(): Promise<void> {
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    await result?.downloadPromise;
+  } catch {
+    // electron-updater reports check and download failures through the error event.
+  }
 }

@@ -52,7 +52,7 @@ app.whenReady().then(() => {
   createWindow();
 
   if (app.isPackaged) {
-    checkForUpdates();
+    void checkForUpdates();
   }
 
   app.on('activate', () => {

@@ -17,7 +17,7 @@ vi.mock('electron', () => ({
 vi.mock('electron-updater', () => ({
   autoUpdater: {
     on: vi.fn(),
-    checkForUpdatesAndNotify: vi.fn(),
+    checkForUpdates: vi.fn().mockResolvedValue(null),
     quitAndInstall: vi.fn(),
     verifyUpdateCodeSignature: true,
   },
@@ -76,9 +76,23 @@ describe('자동 업데이트 서비스 (Updater Service)', () => {
     expect((autoUpdater as any).verifyUpdateCodeSignature).toBe(true);
   });
 
-  it('업데이트 확인 함수 호출 시 autoUpdater를 트리거해야 한다', () => {
-    checkForUpdates();
-    expect(autoUpdater.checkForUpdatesAndNotify).toHaveBeenCalled();
+  it('업데이트 확인 함수 호출 시 autoUpdater를 트리거해야 한다', async () => {
+    await checkForUpdates();
+    expect(autoUpdater.checkForUpdates).toHaveBeenCalled();
+  });
+
+  it('업데이트 확인 요청이 실패해도 시작 처리를 계속해야 한다', async () => {
+    vi.mocked(autoUpdater.checkForUpdates).mockRejectedValueOnce(new Error('네트워크 오류'));
+    await expect(checkForUpdates()).resolves.toBeUndefined();
+  });
+
+  it('업데이트 설치 파일 다운로드 실패도 처리해야 한다', async () => {
+    const downloadPromise = Promise.resolve().then(() => { throw new Error('다운로드 오류'); });
+    const updateInfo = { version: '2.1.1', files: [], path: '', sha512: '', releaseDate: '' };
+    vi.mocked(autoUpdater.checkForUpdates).mockResolvedValueOnce({
+      isUpdateAvailable: true, updateInfo, versionInfo: updateInfo, downloadPromise,
+    });
+    await expect(checkForUpdates()).resolves.toBeUndefined();
   });
 
   it('업데이트 다운로드 완료 후 사용자가 "재시작 및 설치"를 선택하면 quitAndInstall을 호출해야 한다', async () => {
