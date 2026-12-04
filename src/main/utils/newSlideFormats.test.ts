@@ -124,12 +124,12 @@ it('표준 성경은 새 치수에 본문을 한 번 기록한다', async () => 
 });
 
 it('찬양의 밝은 단색 배경 위에도 딤 도형을 기록한다', async () => {
-  const zip = await archive(generateLyricsPPT({ ...style, background: '#ffffff', slides: ['후렴'] }));
+  const zip = await archive(generateLyricsPPT({ ...style, background: '#ffffff', dimTransparency: 100, slides: ['후렴'] }));
   const rels = await zip.file('ppt/slides/_rels/slide1.xml.rels')!.async('string');
   const layoutName = rels.match(/Target="\.\.\/slideLayouts\/(slideLayout\d+\.xml)"/)?.[1];
   const layout = await zip.file('ppt/slideLayouts/' + layoutName)!.async('string');
   expect(layout.match(/<p:bg>.*?<\/p:bg>/s)?.[0]).toContain('val="FFFFFF"');
-  expectDimmedBackground(await zip.file('ppt/slides/slide1.xml')!.async('string'), 18288000, 30000);
+  expectDimmedBackground(await zip.file('ppt/slides/slide1.xml')!.async('string'), 18288000, 0);
 });
 
 it('그라데이션을 두 색상과 방향이 있는 PPT 배경으로 내보낸다', async () => {
@@ -166,7 +166,7 @@ it('한 MP4를 공유하며 각 장에서 비디오 위에 딤과 가사를 배�
 });
 
 it('성경 24:9는 동영상과 딤을 슬라이드 전체에 깔고 편집 가능한 본문을 좌우에 놓는다', async () => {
-  const background = { background: '#000000', video: { id: 'bible', width: 1920, height: 1080 } };
+  const background = { background: '#000000', dimTransparency: 25, video: { id: 'bible', width: 1920, height: 1080 } };
   const deck = createSlideDeck('led');
   defineBackground(deck, 'led', background);
   addBibleSlide(deck, 'led', '창세기 1장 1절', '창세기 1장', '창조하셨다.', { ...bibleStyle, textSize: 36, background });
@@ -176,7 +176,7 @@ it('성경 24:9는 동영상과 딤을 슬라이드 전체에 깔고 편집 가�
   const rectangles = slide.match(/<p:sp>[^]*?<\/p:sp>/g)?.filter(shape => shape.includes('prst="rect"') && !shape.includes('<p:txBody>'));
   expect(rectangles).toHaveLength(1);
   expect(rectangles?.[0]).toContain('<a:off x="0" y="0"/><a:ext cx="18288000" cy="6858000"/>');
-  expect(rectangles?.[0]).toContain('<a:srgbClr val="000000"><a:alpha val="50000"/></a:srgbClr>');
+  expect(rectangles?.[0]).toContain('<a:srgbClr val="000000"><a:alpha val="75000"/></a:srgbClr>');
   expect(slide.match(/<a:t>창조하셨다.<\/a:t>/g)).toHaveLength(2);
   expect(zip.file(/^ppt\/media\/.*\.mp4$/)).toHaveLength(1);
 });

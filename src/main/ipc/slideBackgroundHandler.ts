@@ -19,6 +19,8 @@ export function validSlideBackground(value: unknown): value is SlideBackground {
   if (!value || typeof value !== 'object') return false;
   const data = value as SlideBackground;
   return typeof data.background === 'string' && hexColor.test(data.background) &&
+    (data.dimTransparency === undefined || (Number.isInteger(data.dimTransparency) &&
+      data.dimTransparency >= 0 && data.dimTransparency <= 100)) &&
     (data.imageId === undefined || (typeof data.imageId === 'string' && data.imageId.length === 36)) &&
     (data.gradient === undefined || (!!data.gradient && typeof data.gradient.end === 'string' &&
       hexColor.test(data.gradient.end) && Number.isInteger(data.gradient.angle) &&

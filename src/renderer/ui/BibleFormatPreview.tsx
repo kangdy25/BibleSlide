@@ -7,6 +7,7 @@ import useUserSettings from '../contexts/useUserSettings';
 import type { SlideBackgroundState } from '../hooks/useSlideBackground';
 import SlideVideoPreview from '../components/SlideVideoPreview';
 import SlideNavigation from '../components/SlideNavigation';
+import SlideBrightnessSlider from '../components/SlideBrightnessSlider';
 import SlideFormatSelect from '../components/SlideFormatSelect';
 
 export default function BibleFormatPreview({ background }: { background: SlideBackgroundState }) {
@@ -78,6 +79,7 @@ export default function BibleFormatPreview({ background }: { background: SlideBa
       </div>
       <div className="lyricsPreviewToolbar">
         <SlideNavigation count={verses.length} selected={page} setSelected={setSelected} />
+        <SlideBrightnessSlider value={background.brightness} onChange={background.setBrightness} />
         <SlideFormatSelect value={ratio} onChange={format => setSettings(previous => ({ ...previous, format }))} />
       </div>
       {mayOverflow(text, textSize, w - bodyInsetLeft - bodyInsetRight, 5.25, settings.lineHeight, settings.letterSpacing) &&

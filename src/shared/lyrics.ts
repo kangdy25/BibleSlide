@@ -14,6 +14,7 @@ export type SlideWorkflow = 'bible' | 'lyrics';
 
 export interface SlideBackground {
   background: string;
+  dimTransparency?: number;
   imageId?: string;
   gradient?: { end: string; angle: number };
   video?: { id: string; width: number; height: number };

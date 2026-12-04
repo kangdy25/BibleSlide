@@ -147,6 +147,10 @@ it('찬양 배경을 왼쪽에서 선택하고 비디오 미리보기 설정을 
     expect(readSlideVideoChunk.mock.calls).toEqual([['lyrics', 'test-video', 0], ['lyrics', 'test-video', lyricsVideoChunkBytes]]);
     expect(createObjectURL).toHaveBeenCalledWith(expect.objectContaining({ type: 'video/mp4', size: lyricsVideoChunkBytes + 32 }));
     const preview = screen.getByRole('region', { name: '선택한 슬라이드 미리보기' });
+    const lyricsBrightness = screen.getByRole('slider', { name: '배경 밝기' });
+    expect(lyricsBrightness).toHaveAttribute('aria-valuenow', '70');
+    fireEvent.keyDown(lyricsBrightness, { key: 'ArrowRight' });
+    expect(preview.querySelector('.lyricsPreviewVideoDim')).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0.29)' });
     const video = preview.querySelector('video')!;
     expect(video.src).toBe(previewUrl);
     expect(video.muted && video.loop && video.autoplay).toBe(true);
@@ -156,6 +160,7 @@ it('찬양 배경을 왼쪽에서 선택하고 비디오 미리보기 설정을 
     fireEvent.change(editor.getByLabelText('전체 가사'), { target: { value: '첫 줄' } });
     fireEvent.click(editor.getByRole('button', { name: 'PPT 저장' }));
     await waitFor(() => expect(generateLyrics).toHaveBeenCalledWith(expect.objectContaining({
+      dimTransparency: 71,
       video: { id: 'test-video', width: 1920, height: 1080 },
     })));
     fireEvent.click(editor.getByRole('button', { name: '비디오 제거' }));
@@ -187,12 +192,21 @@ it('성경은 화살표로 입력한 절을 이동하고 독립적인 배경으�
     expect(preview.getByText('마지막 구절')).toBeInTheDocument();
     fireEvent.click(preview.getByRole('button', { name: '처음 미리보기' }));
     expect(preview.getByText('첫 구절')).toBeInTheDocument();
+    const bibleBrightness = preview.getByRole('slider', { name: '배경 밝기' });
+    expect(bibleBrightness).toHaveAttribute('aria-valuenow', '50');
+    fireEvent.keyDown(bibleBrightness, { key: 'Home' });
     fireEvent.click(screen.getByRole('button', { name: 'PPT 제작하기' }));
     await waitFor(() => expect(generateSlide).toHaveBeenCalledWith(expect.objectContaining({
       input: '창1:1-3', background: expect.objectContaining({
-        background: '#000000', gradient: { end: '#334155', angle: 180 },
+        background: '#000000', dimTransparency: 0, gradient: { end: '#334155', angle: 180 },
       }),
     })));
+    fireEvent.click(background.getByRole('radio', { name: '단색' }));
+    fireEvent.click(screen.getByRole('button', { name: 'PPT 제작하기' }));
+    await waitFor(() => expect(generateSlide).toHaveBeenLastCalledWith(expect.objectContaining({
+      background: expect.objectContaining({ background: '#000000', dimTransparency: 0 }),
+    })));
+    fireEvent.click(background.getByRole('radio', { name: '그라데이션' }));
     fireEvent.click(screen.getByRole('button', { name: 'WorshipSlide 홈으로' }));
     fireEvent.click(screen.getByRole('button', { name: '찬양 LyricsSlide' }));
     expect(screen.getByRole('radio', { name: '단색' })).toBeChecked();

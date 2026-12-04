@@ -20,7 +20,9 @@ const usePPTGenerator = (background?: SlideBackgroundState) => {
     setIsLoading(true);
 
     const config = background?.config;
-    const customBackground = config && (config.background !== '#000000' || config.imageId || config.gradient || config.video);
+    const customBackground = config && (
+      config.background !== '#000000' || config.imageId || config.gradient || config.video || config.dimTransparency !== undefined
+    );
     const data = {
       input: settings.verseInput,
       bibleVersion: settings.bibleVersion,

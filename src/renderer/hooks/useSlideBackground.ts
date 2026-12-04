@@ -15,6 +15,7 @@ export default function useSlideBackground(workflow: SlideWorkflow) {
   const [choosingBackground, setChoosingBackground] = useState(false);
   const [backgroundType, setBackgroundType] = useState<BackgroundType>('solid');
   const [background, setBackground] = useState('#000000');
+  const [brightness, setBrightness] = useState(backgroundDimTransparency[workflow]);
   const [gradient, setGradient] = useState<NonNullable<SlideBackground['gradient']>>({ end: '#334155', angle: 180 });
   const [media, setMedia] = useState<SelectedMedia>();
   const [videoSize, setVideoSize] = useState<{ width: number; height: number }>();
@@ -22,7 +23,7 @@ export default function useSlideBackground(workflow: SlideWorkflow) {
   const image = activeMedia?.kind === 'image' ? activeMedia : undefined;
   const video = activeMedia?.kind === 'video' ? activeMedia : undefined;
   const backgroundColor = backgroundType === 'solid' || backgroundType === 'gradient' ? background : '#000000';
-  const dim = `rgba(0, 0, 0, ${(100 - backgroundDimTransparency[workflow]) / 100})`;
+  const dim = `rgba(0, 0, 0, ${(100 - brightness) / 100})`;
   const previewBackground = [`linear-gradient(${dim}, ${dim})`];
   if (image) previewBackground.push(`url("${image.preview}")`);
   if (backgroundType === 'gradient') {
@@ -78,6 +79,7 @@ export default function useSlideBackground(workflow: SlideWorkflow) {
 
   const config: SlideBackground = {
     background: backgroundColor, imageId: image?.id,
+    ...(brightness !== backgroundDimTransparency[workflow] && { dimTransparency: brightness }),
     gradient: backgroundType === 'gradient' ? gradient : undefined,
     video: video && videoSize ? { id: video.id, ...videoSize } : undefined,
   };
@@ -87,6 +89,7 @@ export default function useSlideBackground(workflow: SlideWorkflow) {
 
   return {
     config, exportError, status, setStatus, background, setBackground, gradient, setGradient,
+    brightness, setBrightness,
     backgroundType, setBackgroundType, activeMedia, video, setVideoSize, dim, choosingBackground, chooseBackground, removeBackground,
     previewStyle: { backgroundColor, backgroundImage: previewBackground.join(', '), backgroundPosition: 'center', backgroundSize: 'cover' },
   };

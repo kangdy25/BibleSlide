@@ -10,7 +10,7 @@
 }
 
 .mainContent.lyricsWorkspace {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
   grid-template-rows: minmax(0, 1fr);
   width: 100%;
   min-height: 0;
@@ -412,7 +412,28 @@ textarea.lyricsSource {
   text-align: center;
 }
 
-.lyricsPreviewToolbar,
+.lyricsPreviewToolbar {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lyricsPreviewBrightness {
+  width: 100%;
+  max-width: 13rem;
+  min-width: 0;
+  justify-self: center;
+}
+
+.lyricsPreviewBrightness > div {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 0.625rem;
+  white-space: nowrap;
+}
+
 .lyricsPreviewNavigation {
   display: flex;
   align-items: center;

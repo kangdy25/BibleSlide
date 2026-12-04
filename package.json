@@ -1,7 +1,7 @@
 {
   "name": "worshipslide",
   "productName": "WorshipSlide",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "성경 구절과 찬양 가사로 예배용 PowerPoint를 만드는 데스크톱 앱",
   "main": "out/main/index.js",
   "type": "module",

@@ -10,13 +10,15 @@ interface TextValueSliderProps {
   max: number;
   step?: number;
   unit?: string;
+  description?: string;
+  labelClassName?: string;
   onChange: (value: number) => void;
 }
 
-export function TextValueSlider({ label, value, min, max, step = 1, unit = '', onChange }: TextValueSliderProps) {
+export function TextValueSlider({ label, value, min, max, step = 1, unit = '', description, labelClassName = styles.sectionLabel, onChange }: TextValueSliderProps) {
   return (
     <div className={styles.control}>
-      <span className={styles.sectionLabel}>{label}: {value}{unit}</span>
+      <span className={labelClassName}>{label}: {value}{unit}</span>
       <Slider.Root
         className={styles.sliderRoot}
         value={[value]}
@@ -28,7 +30,7 @@ export function TextValueSlider({ label, value, min, max, step = 1, unit = '', o
         <Slider.Track className={styles.sliderTrack}>
           <Slider.Range className={styles.sliderRange} />
         </Slider.Track>
-        <Slider.Thumb className={styles.sliderThumb} aria-label={label} />
+        <Slider.Thumb className={styles.sliderThumb} aria-label={label} aria-description={description} />
       </Slider.Root>
     </div>
   );

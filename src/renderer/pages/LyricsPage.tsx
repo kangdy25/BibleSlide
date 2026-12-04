@@ -9,6 +9,7 @@ import { TextValueSlider } from '../components/TextSlider';
 import SlideBackgroundControls from '../components/SlideBackgroundControls';
 import SlideVideoPreview from '../components/SlideVideoPreview';
 import SlideNavigation from '../components/SlideNavigation';
+import SlideBrightnessSlider from '../components/SlideBrightnessSlider';
 import useSlideBackground from '../hooks/useSlideBackground';
 import buttonStyles from '../components/GeneratePPTButton.module.css';
 import headerStyles from '../ui/Header.module.css';
@@ -141,6 +142,7 @@ export default function LyricsPage({ onHome }: { onHome: () => void }) {
           </div>
           <div className="lyricsPreviewToolbar">
             <SlideNavigation count={slides.length} selected={selected} setSelected={setSelected} />
+            <SlideBrightnessSlider value={background.brightness} onChange={background.setBrightness} />
             <SlideFormatSelect value={style.ratio} onChange={ratio => updateStyle('ratio', ratio)} />
           </div>
           {currentOverflows && <p className="lyricsWarning" role="status">현재 슬라이드의 글자가 넘칠 수 있습니다.</p>}

@@ -40,7 +40,7 @@ export function addSlideWithBackground(deck: PptxGenJS, ratio: SlideRatio, backg
       x: (width - w) / 2, y: (height - h) / 2, w, h,
     });
   }
-  addBackgroundDim(deck, slide, ratio, workflow);
+  addBackgroundDim(deck, slide, ratio, workflow, background.dimTransparency);
   return slide;
 }
 
