@@ -13,6 +13,9 @@ it('성경과 찬양 화면을 오가도 성경 입력과 역본을 유지한다
 
   expect(screen.getByRole('heading', { name: 'WorshipSlide' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '성경 BibleSlide' }));
+  const biblePreview = screen.getByRole('region', { name: '성경 출력 미리보기' });
+  const bibleCanvas = biblePreview.querySelector('.biblePreviewPanel')?.parentElement;
+  expect(bibleCanvas?.style.backgroundImage).toContain('rgba(0, 0, 0, 0.5)');
   const format = screen.getByRole('combobox', { name: '출력 형식' });
   expect(format).toHaveTextContent('16:9');
   const bibleSize = screen.getByRole('slider', { name: '텍스트 크기' });
@@ -32,6 +35,8 @@ it('성경과 찬양 화면을 오가도 성경 입력과 역본을 유지한다
   fireEvent.click(screen.getByRole('button', { name: 'WorshipSlide 홈으로' }));
   fireEvent.click(screen.getByRole('button', { name: '찬양 LyricsSlide' }));
   expect(screen.getByRole('heading', { name: 'LyricsSlide' })).toBeInTheDocument();
+  const lyricsCanvas = screen.getByRole('region', { name: '선택한 슬라이드 미리보기' });
+  expect(lyricsCanvas.style.backgroundImage).toContain('rgba(0, 0, 0, 0.3)');
   const lyricsFormat = screen.getByRole('combobox', { name: '출력 형식' });
   expect(lyricsFormat).toHaveTextContent('16:9');
   const lyricsSize = screen.getByRole('slider', { name: '텍스트 크기' });

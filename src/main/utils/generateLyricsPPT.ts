@@ -10,7 +10,7 @@ export function generateLyricsPPT(data: LyricsExport, image?: SlideBackgroundIma
   defineBackground(deck, data.ratio, data, image);
   const titleBounds = lyricsTitleBounds(data.ratio, title);
   for (const lyrics of data.slides) {
-    const slide = addSlideWithBackground(deck, data.ratio, data);
+    const slide = addSlideWithBackground(deck, data.ratio, data, 'lyrics');
     slide.addText(title, {
       ...titleBounds, margin: 0, align: 'right', valign: 'middle', wrap: false,
       fontFace: data.font, bold: true, color: data.color.slice(1),

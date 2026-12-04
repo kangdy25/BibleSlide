@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import type PptxGenJS from 'pptxgenjs';
 import { slideLayouts, type SlideRatio } from '../../shared/slideLayouts';
-import type { SlideBackground } from '../../shared/lyrics';
+import type { SlideBackground, SlideWorkflow } from '../../shared/lyrics';
 import { addBackgroundDim } from './slideDeck';
 
 export interface SlideBackgroundImage {
@@ -27,7 +27,7 @@ export function defineBackground(deck: PptxGenJS, ratio: SlideRatio, background:
   });
 }
 
-export function addSlideWithBackground(deck: PptxGenJS, ratio: SlideRatio, background: SlideBackground) {
+export function addSlideWithBackground(deck: PptxGenJS, ratio: SlideRatio, background: SlideBackground, workflow: SlideWorkflow) {
   const slide = deck.addSlide({ masterName: backgroundMaster });
   const { width, height } = slideLayouts[ratio];
   if (background.video) {
@@ -40,7 +40,7 @@ export function addSlideWithBackground(deck: PptxGenJS, ratio: SlideRatio, backg
       x: (width - w) / 2, y: (height - h) / 2, w, h,
     });
   }
-  addBackgroundDim(deck, slide, ratio);
+  addBackgroundDim(deck, slide, ratio, workflow);
   return slide;
 }
 

@@ -33,7 +33,10 @@ export interface LyricsExport extends SlideBackground {
 }
 
 export const defaultLyricsLineHeight = 1.25;
-export const backgroundDimTransparency = 70;
+export const backgroundDimTransparency: Readonly<Record<SlideWorkflow, number>> = {
+  bible: 50,
+  lyrics: 70,
+};
 export const imageBackgroundMaxMiB = 12;
 export const videoBackgroundMaxMiB = 100;
 export const lyricsVideoChunkBytes = 4 * 1024 * 1024;

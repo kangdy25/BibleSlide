@@ -25,14 +25,14 @@ async function archive(deck: ReturnType<typeof createSlideDeck>) {
   return JSZip.loadAsync(await deck.write({ outputType: 'nodebuffer' }) as Buffer);
 }
 
-function expectDimmedBackground(slide: string, width: number) {
+function expectDimmedBackground(slide: string, width: number, alpha: number) {
   // The first object in the shape tree is drawn behind the editable text.
   const firstShape = slide.match(/<p:spTree>.*?(<p:sp>.*?<\/p:sp>)/s)?.[1];
   expect(firstShape).toContain('name="배경 어둡게"');
   expect(firstShape).toContain('prst="rect"');
   expect(firstShape).toContain('<a:off x="0" y="0"/>');
   expect(firstShape).toContain(`<a:ext cx="${width}" cy="6858000"/>`);
-  expect(firstShape).toContain('<a:srgbClr val="000000"><a:alpha val="30000"/></a:srgbClr>');
+  expect(firstShape).toContain(`<a:srgbClr val="000000"><a:alpha val="${alpha}"/></a:srgbClr>`);
   expect(slide.match(/name="배경 어둡게"/g)).toHaveLength(1);
 }
 
@@ -48,7 +48,7 @@ it('LED 성경은 양끝에 여백을 두고 좌우에 같은 본문을 배치�
   const zip = await archive(deck);
   expect(await zip.file('ppt/presentation.xml')!.async('string')).toContain('cx="18288000" cy="6858000"');
   const slide = await zip.file('ppt/slides/slide1.xml')!.async('string');
-  expectDimmedBackground(slide, 18288000);
+  expectDimmedBackground(slide, 18288000, 50000);
   const bodies = (slide.match(/<p:sp>.*?<\/p:sp>/gs) ?? []).filter(xml => xml.includes('<a:t>창조하셨다.</a:t>'));
   expect(bodies).toHaveLength(2);
   for (const body of bodies) expect(body).toContain('sz="3600"');
@@ -75,7 +75,7 @@ it('찬양은 두 비율에서 편집 가능한 가사와 전체 배경을 내�
     const second = await zip.file('ppt/slides/slide2.xml')!.async('string');
     const third = await zip.file('ppt/slides/slide3.xml')!.async('string');
     for (const slide of [first, second, third]) {
-      expectDimmedBackground(slide, slideWidth);
+      expectDimmedBackground(slide, slideWidth, 30000);
       const title = (slide.match(/<p:sp>.*?<\/p:sp>/gs) ?? []).find(xml => xml.includes('<a:t>테스트 곡</a:t>'))!;
       expect(title).toContain('algn="r"');
       expect(title).toContain('<a:off x="411480" y="256032"/>');
@@ -117,7 +117,7 @@ it('표준 성경은 새 치수에 본문을 한 번 기록한다', async () => 
   const zip = await archive(deck);
   expect(await zip.file('ppt/presentation.xml')!.async('string')).toContain('cx="12192000" cy="6858000"');
   const slide = await zip.file('ppt/slides/slide1.xml')!.async('string');
-  expectDimmedBackground(slide, 12192000);
+  expectDimmedBackground(slide, 12192000, 50000);
   expect(slide.match(/<a:t>창조하셨다.<\/a:t>/g)).toHaveLength(1);
   const body = slide.match(/<p:sp>.*?<\/p:sp>/gs)?.find(xml => xml.includes('<a:t>창조하셨다.</a:t>'));
   expect(body).toContain('sz="4000"');
@@ -129,7 +129,7 @@ it('찬양의 밝은 단색 배경 위에도 딤 도형을 기록한다', async 
   const layoutName = rels.match(/Target="\.\.\/slideLayouts\/(slideLayout\d+\.xml)"/)?.[1];
   const layout = await zip.file('ppt/slideLayouts/' + layoutName)!.async('string');
   expect(layout.match(/<p:bg>.*?<\/p:bg>/s)?.[0]).toContain('val="FFFFFF"');
-  expectDimmedBackground(await zip.file('ppt/slides/slide1.xml')!.async('string'), 18288000);
+  expectDimmedBackground(await zip.file('ppt/slides/slide1.xml')!.async('string'), 18288000, 30000);
 });
 
 it('그라데이션을 두 색상과 방향이 있는 PPT 배경으로 내보낸다', async () => {
@@ -138,7 +138,7 @@ it('그라데이션을 두 색상과 방향이 있는 PPT 배경으로 내보낸
   }));
   const slide = await zip.file('ppt/slides/slide1.xml')!.async('string');
   expect(slide).toMatch(/<p:bg><p:bgPr><a:gradFill>.*?val="123456".*?val="abcdef".*?<a:lin ang="2700000"/s);
-  expectDimmedBackground(slide, 18288000);
+  expectDimmedBackground(slide, 18288000, 30000);
 });
 
 it('한 MP4를 공유하며 각 장에서 비디오 위에 딤과 가사를 배치한다', async () => {
@@ -152,6 +152,7 @@ it('한 MP4를 공유하며 각 장에서 비디오 위에 딤과 가사를 배�
   for (let index = 1; index <= style.slides.length; index++) {
     const slide = await zip.file(`ppt/slides/slide${index}.xml`)!.async('string');
     expect(slide).toMatch(/<p:pic>.*?name="배경 비디오".*?<\/p:pic>.*?name="배경 어둡게".*?<p:txBody>/s);
+    expect(slide).toContain('<a:srgbClr val="000000"><a:alpha val="30000"/></a:srgbClr>');
     const ids = [...slide.matchAll(/<p:cNvPr id="(\d+)"/g)].map(match => match[1]);
     expect(new Set(ids).size).toBe(ids.length);
     const videoId = slide.match(/<p:cNvPr id="(\d+)" name="배경 비디오"/)?.[1];
@@ -175,6 +176,7 @@ it('성경 24:9는 동영상과 딤을 슬라이드 전체에 깔고 편집 가�
   const rectangles = slide.match(/<p:sp>[^]*?<\/p:sp>/g)?.filter(shape => shape.includes('prst="rect"') && !shape.includes('<p:txBody>'));
   expect(rectangles).toHaveLength(1);
   expect(rectangles?.[0]).toContain('<a:off x="0" y="0"/><a:ext cx="18288000" cy="6858000"/>');
+  expect(rectangles?.[0]).toContain('<a:srgbClr val="000000"><a:alpha val="50000"/></a:srgbClr>');
   expect(slide.match(/<a:t>창조하셨다.<\/a:t>/g)).toHaveLength(2);
   expect(zip.file(/^ppt\/media\/.*\.mp4$/)).toHaveLength(1);
 });

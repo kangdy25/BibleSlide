@@ -22,7 +22,7 @@ export default function useSlideBackground(workflow: SlideWorkflow) {
   const image = activeMedia?.kind === 'image' ? activeMedia : undefined;
   const video = activeMedia?.kind === 'video' ? activeMedia : undefined;
   const backgroundColor = backgroundType === 'solid' || backgroundType === 'gradient' ? background : '#000000';
-  const dim = `rgba(0, 0, 0, ${(100 - backgroundDimTransparency) / 100})`;
+  const dim = `rgba(0, 0, 0, ${(100 - backgroundDimTransparency[workflow]) / 100})`;
   const previewBackground = [`linear-gradient(${dim}, ${dim})`];
   if (image) previewBackground.push(`url("${image.preview}")`);
   if (backgroundType === 'gradient') {

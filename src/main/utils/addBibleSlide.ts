@@ -5,10 +5,10 @@ import { addBackgroundDim } from './slideDeck';
 import { addSlideWithBackground } from './slideBackground';
 
 export function addBibleSlide(deck: PptxGenJS, ratio: SlideRatio, title: string, source: string, text: string, style: SlideDataType) {
-  const slide = style.background ? addSlideWithBackground(deck, ratio, style.background) : deck.addSlide();
+  const slide = style.background ? addSlideWithBackground(deck, ratio, style.background, 'bible') : deck.addSlide();
   if (!style.background) {
     slide.background = { fill: '000000' };
-    addBackgroundDim(deck, slide, ratio);
+    addBackgroundDim(deck, slide, ratio, 'bible');
   }
   for (const [index, { x, w, bodyInsetLeft, bodyInsetRight }] of biblePanels(ratio).entries()) {
     const label = { x, w, h: 0.45, align: 'center' as const, color: 'FFFFFF', fontFace: '나눔바른고딕' };
